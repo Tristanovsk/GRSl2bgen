@@ -55,6 +55,13 @@ ARTICLE_PDF_V1 = Path('/home/harmel/Dropbox/Dropbox/work/ARTICLES/tarasenko/arti
 BATHY_FILE = ARTICLE / 'analysis' / 'aux' / 'emodnet_dtm_30TWT.tif'   # EMODnet DTM 2024 (elevation / LAT)
 
 # OWT libraries
+# GRSl2bgen of this checkout (git worktree of feature/tarasenko), not the editable install of the py12 kernel,
+# which points at the main working copy (another branch)
+import sys                                                              # noqa: E402
+
+_REPO = HERE.parents[1]
+if (_REPO / 'GRSl2bgen' / '__init__.py').exists() and str(_REPO) not in sys.path:
+    sys.path.insert(0, str(_REPO))
 import GRSl2bgen                                                        # noqa: E402
 
 GRSL2BGEN_DATA = Path(GRSl2bgen.__file__).parent / 'data'
