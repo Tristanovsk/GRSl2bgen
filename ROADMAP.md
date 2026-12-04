@@ -61,3 +61,39 @@ composites (`analysis/l1c_regb_10m.py`, `/data/satellite/Sentinel-2/l1c_regb_10m
 5. **Evaluation set.** Label bloom / no bloom (and green / red-edge) windows from the 10 m composites and the ReGB
    catalogue (`/data/satellite/Sentinel-2/regb_catalogue/30TWT`), then score each configuration by precision and
    recall per window instead of by eye; extend `owt_library_test.py` to it.
+
+## QAA refit with invRrs (2027)
+
+Full item: S12 of the roadmap of the v1 report (`report/grsl2bgen_v1_report/main.tex`, section Roadmap).
+
+The QAA v6 (`utils.qaa_v6_iops`, `cdom.py`) chains closed-form steps whose coefficients were fitted on the open
+ocean: `rrs = Rrs / (0.52 + 1.7 Rrs)` and g0 = 0.089, g1 = 0.1245 at a single geometry, the reference band switched
+at Rrs665 = 0.0015 with empirical a(lambda0), the bbp slope eta from rrs443/rrs560, and zeta', xi' of the adg/aphy
+split. Symptoms in this version: ill-conditioned CDOM split (S5), Kd490_Lee13 of 0.9 m-1 on the deep sea on some
+images (S4), a(443) off by 64 % where the spectrum fits no OWT well (S6).
+
+Plan: keep the QAA structure (closed-form functions, tabulated coefficients, no iterative inversion) and refit
+each step on invRrs 1.6.
+
+1. **Training set.** Rrs above the surface, MSI band-integrated, clear to extremely turbid: phytoplankton
+   (Bricaud 1998 aphy, HABLAB species), CDOM and detritus with variable slopes, minerals by size distribution and
+   refractive index (absorbing sediments included), sea and fresh water, Raman and chlorophyll fluorescence, all
+   Sentinel-2 sun and viewing geometries.
+2. **Steps refitted.**
+   - rrs-u: the invRrs above-water relationship (illumination and water terms, geometry-dependent coefficients),
+     so the L2A Rrs is used as it is.
+   - Reference band chosen continuously among 560, 665, 705 and 740 nm instead of the 0.0015 switch, with
+     a(lambda0) refitted.
+   - eta refitted with particle size and mineral fraction.
+   - zeta', xi' refitted on the MSI bands, or the split replaced by a two-band least squares including 705 nm.
+   - Fluorescence and Raman baseline removed from the red-band steps (biased in blooms).
+3. **Parameters and uncertainty.** Coefficients and their covariance in a versioned NetCDF per sensor, read
+   through the configuration like the OWT databases; fit residuals and the 6 % model error propagated to a
+   per-pixel uncertainty of a, bb, adg443 and Kd (could replace the S5 sensitivity flags).
+4. **Evaluation.** Against the full invRrs inversion, the current QAA v6, TELQUEL (IOPs, a_cdom(443) of 174
+   events, Kd, Secchi), BIOSOPE clear waters and the Bagré SPM; criteria: error, valid fraction, robustness to
+   +/-5e-4 sr-1 on Rrs. Kd490_Lee13, Zsd_Lee15, Zeu_Lee05, Kd_par_Lee05 and adg443_QAAv6Chl inherit the refit
+   without renaming, the coefficient version in their attributes.
+
+For the bloom work above: a QAA refitted with the HABLAB species gives a, bb and the background (SPM, CDOM) of
+each pixel in closed form, i.e. the background needed by the joint invRrs library (plan item 3).
