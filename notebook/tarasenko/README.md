@@ -14,7 +14,7 @@ They start from the GRS 3.1.1 **L2A** products of `s3://grstbx-s3/sentinel-2/l2a
 | `04_l2a_reduction_30TWT` | one pass over the L2A images: candidate bloom pixels, water subsample, class counts, depth | `cache/30TWT/img/*.npz`, `cache/30TWT/records.csv` |
 | `05_owt_sensitivity` | spectral range, second SAM for HAB / massive blooms, shallow mask, libraries | `cache/30TWT/sensitivity_*`, `figures/sens_*.png` |
 | `06_test_new_owt_30TWT` | new libraries on the images (water types vs Cordeiro, Ta2025 v1 / v2 / + HABLAB) | `figures/wt_*.png` |
-| `07_article_figures` | figures of the manuscript from the L2A cache (`COPY_TO_ARTICLE` to copy them) | `figures/*.png`, `figures/numbers_30TWT_l2a.json` |
+| `07_article_figures` | the manuscript figures recomputed from the L2A cache, for comparison (the manuscript figures come from `grstbx/.../tarasenko/analysis`; keep `COPY_TO_ARTICLE = False`) | `figures/*.png`, `figures/numbers_30TWT_l2a.json` |
 
 Shared code: `ta_common.py`. Run the notebooks in order: 04 reads the libraries of 01 to 03, and 05 to 07 read the 04 cache.
 `TA_MAX_IMAGES=2` (environment variable) limits 04 to a few images for a quick test.
